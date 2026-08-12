@@ -192,6 +192,11 @@ public class VideoPlayerPlugin implements FlutterPlugin, AndroidVideoPlayerApi {
   }
 
   @Override
+  public void setUseCommunicationAudioAttributes(boolean useCommunicationAudioAttributes) {
+    sharedOptions.useCommunicationAudioAttributes = useCommunicationAudioAttributes;
+  }
+
+  @Override
   public @NonNull String getLookupKeyForAsset(@NonNull String asset, @Nullable String packageName) {
     return packageName == null
         ? flutterState.keyForAsset.get(asset)

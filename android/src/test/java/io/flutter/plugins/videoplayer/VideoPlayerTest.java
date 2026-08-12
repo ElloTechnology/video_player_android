@@ -128,6 +128,45 @@ public final class VideoPlayerTest {
   }
 
   @Test
+  public void usesMediaAudioAttributesByDefault() {
+    VideoPlayer videoPlayer = createVideoPlayer();
+
+    verify(mockExoPlayer).setAudioAttributes(attributesCaptor.capture(), eq(true));
+    assertEquals(C.AUDIO_CONTENT_TYPE_MOVIE, attributesCaptor.getValue().contentType);
+    assertEquals(C.USAGE_MEDIA, attributesCaptor.getValue().usage);
+
+    videoPlayer.dispose();
+  }
+
+  @Test
+  public void usesCommunicationAudioAttributesWhenRequested() {
+    VideoPlayerOptions options = new VideoPlayerOptions();
+    options.useCommunicationAudioAttributes = true;
+
+    VideoPlayer videoPlayer = createVideoPlayer(options);
+
+    verify(mockExoPlayer).setAudioAttributes(attributesCaptor.capture(), eq(true));
+    assertEquals(C.AUDIO_CONTENT_TYPE_SPEECH, attributesCaptor.getValue().contentType);
+    assertEquals(C.USAGE_VOICE_COMMUNICATION, attributesCaptor.getValue().usage);
+
+    videoPlayer.dispose();
+  }
+
+  @Test
+  public void communicationAudioAttributesLeaveAudioFocusHandlingToMixMode() {
+    VideoPlayerOptions options = new VideoPlayerOptions();
+    options.useCommunicationAudioAttributes = true;
+    options.mixWithOthers = true;
+
+    VideoPlayer videoPlayer = createVideoPlayer(options);
+
+    verify(mockExoPlayer).setAudioAttributes(attributesCaptor.capture(), eq(false));
+    assertEquals(C.USAGE_VOICE_COMMUNICATION, attributesCaptor.getValue().usage);
+
+    videoPlayer.dispose();
+  }
+
+  @Test
   public void playsAndPausesProvidedMedia() {
     VideoPlayer videoPlayer = createVideoPlayer();
 

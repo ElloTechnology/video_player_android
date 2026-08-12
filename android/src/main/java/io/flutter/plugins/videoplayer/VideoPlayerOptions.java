@@ -15,11 +15,21 @@ public class VideoPlayerOptions {
    */
   @Nullable public Long backBufferDurationMs;
 
+  /**
+   * Whether playback describes itself as voice communication rather than media.
+   *
+   * <p>Communication attributes route audio to the telephony stream, so playback shares the volume
+   * of an in-progress voice call instead of using a media stream the user cannot adjust while that
+   * call holds the device's audio mode.
+   */
+  public boolean useCommunicationAudioAttributes;
+
   public VideoPlayerOptions() {}
 
   /** Copy constructor to ensure all options are reliably copied. */
   public VideoPlayerOptions(@NonNull VideoPlayerOptions other) {
     this.mixWithOthers = other.mixWithOthers;
     this.backBufferDurationMs = other.backBufferDurationMs;
+    this.useCommunicationAudioAttributes = other.useCommunicationAudioAttributes;
   }
 }

@@ -514,6 +514,26 @@ void main() {
       });
     });
 
+    group('setUseCommunicationAudioAttributes', () {
+      test('passes true', () async {
+        final (AndroidVideoPlayer player, MockAndroidVideoPlayerApi api, _) = setUpMockPlayer(
+          playerId: 1,
+        );
+        await player.setUseCommunicationAudioAttributes(true);
+
+        verify(api.setUseCommunicationAudioAttributes(true));
+      });
+
+      test('passes false', () async {
+        final (AndroidVideoPlayer player, MockAndroidVideoPlayerApi api, _) = setUpMockPlayer(
+          playerId: 1,
+        );
+        await player.setUseCommunicationAudioAttributes(false);
+
+        verify(api.setUseCommunicationAudioAttributes(false));
+      });
+    });
+
     test('setVolume', () async {
       final (AndroidVideoPlayer player, _, MockVideoPlayerInstanceApi playerApi) = setUpMockPlayer(
         playerId: 1,

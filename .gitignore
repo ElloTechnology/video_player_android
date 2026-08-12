@@ -1,0 +1,17 @@
+# Dart / Flutter
+.dart_tool/
+.flutter-plugins-dependencies
+build/
+pubspec.lock
+
+# Example app scaffolding the Flutter tool generates on first build.
+# Upstream does not check these in either.
+example/.dart_tool/
+example/.flutter-plugins-dependencies
+example/pubspec.lock
+example/android/.gradle/
+example/android/local.properties
+example/android/gradlew
+example/android/gradlew.bat
+example/android/gradle/wrapper/gradle-wrapper.jar
+example/android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java

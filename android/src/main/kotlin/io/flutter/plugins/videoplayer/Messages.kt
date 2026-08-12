@@ -228,6 +228,7 @@ enum class PlatformPlaybackState(val raw: Int) {
  * extended by any user class outside of the generated file.
  */
 sealed class PlatformVideoEvent
+
 /**
  * Sent when the video is initialized and ready to play.
  *
@@ -1089,11 +1090,24 @@ interface AndroidVideoPlayerApi {
 
   fun setMixWithOthers(mixWithOthers: Boolean)
 
+  /**
+   * Sets whether players describe their output as voice communication rather than media.
+   *
+   * Communication attributes route playback to the telephony stream, so an app that already holds a
+   * voice call plays video at the call volume instead of on a media stream the user cannot reach
+   * while the call is up.
+   *
+   * Applies to players created after this call; existing players keep the attributes they were
+   * built with.
+   */
+  fun setUseCommunicationAudioAttributes(useCommunicationAudioAttributes: Boolean)
+
   fun getLookupKeyForAsset(asset: String, packageName: String?): String
 
   companion object {
     /** The codec used by AndroidVideoPlayerApi. */
     val codec: MessageCodec<Any?> by lazy { MessagesPigeonCodec() }
+
     /**
      * Sets up an instance of `AndroidVideoPlayerApi` to handle messages through the
      * `binaryMessenger`.
@@ -1221,6 +1235,29 @@ interface AndroidVideoPlayerApi {
         val channel =
             BasicMessageChannel<Any?>(
                 binaryMessenger,
+                "dev.flutter.pigeon.video_player_android.AndroidVideoPlayerApi.setUseCommunicationAudioAttributes$separatedMessageChannelSuffix",
+                codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val useCommunicationAudioAttributesArg = args[0] as Boolean
+            val wrapped: List<Any?> =
+                try {
+                  api.setUseCommunicationAudioAttributes(useCommunicationAudioAttributesArg)
+                  listOf(null)
+                } catch (exception: Throwable) {
+                  MessagesPigeonUtils.wrapError(exception)
+                }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel =
+            BasicMessageChannel<Any?>(
+                binaryMessenger,
                 "dev.flutter.pigeon.video_player_android.AndroidVideoPlayerApi.getLookupKeyForAsset$separatedMessageChannelSuffix",
                 codec)
         if (api != null) {
@@ -1243,32 +1280,45 @@ interface AndroidVideoPlayerApi {
     }
   }
 }
+
 /** Generated interface from Pigeon that represents a handler of messages from Flutter. */
 interface VideoPlayerInstanceApi {
   /** Sets whether to automatically loop playback of the video. */
   fun setLooping(looping: Boolean)
+
   /** Sets the volume, with 0.0 being muted and 1.0 being full volume. */
   fun setVolume(volume: Double)
+
   /** Sets the playback speed as a multiple of normal speed. */
   fun setPlaybackSpeed(speed: Double)
+
   /** Begins playback if the video is not currently playing. */
   fun play()
+
   /** Pauses playback if the video is currently playing. */
   fun pause()
+
   /** Seeks to the given playback position, in milliseconds. */
   fun seekTo(position: Long)
+
   /** Returns the current playback position, in milliseconds. */
   fun getCurrentPosition(): Long
+
   /** Returns the current buffer position, in milliseconds. */
   fun getBufferedPosition(): Long
+
   /** Gets the available audio tracks for the video. */
   fun getAudioTracks(): NativeAudioTrackData
+
   /** Selects which audio track is chosen for playback from its [groupIndex] and [trackIndex] */
   fun selectAudioTrack(groupIndex: Long, trackIndex: Long)
+
   /** Gets the available video tracks for the video. */
   fun getVideoTracks(): NativeVideoTrackData
+
   /** Selects which video track is chosen for playback from its [groupIndex] and [trackIndex]. */
   fun selectVideoTrack(groupIndex: Long, trackIndex: Long)
+
   /**
    * Enables automatic video quality selection, allowing the player to adaptively switch between
    * available video tracks based on network conditions.
@@ -1278,6 +1328,7 @@ interface VideoPlayerInstanceApi {
   companion object {
     /** The codec used by VideoPlayerInstanceApi. */
     val codec: MessageCodec<Any?> by lazy { MessagesPigeonCodec() }
+
     /**
      * Sets up an instance of `VideoPlayerInstanceApi` to handle messages through the
      * `binaryMessenger`.
@@ -1629,6 +1680,7 @@ abstract class VideoEventsStreamHandler : MessagesPigeonEventChannelWrapper<Plat
           .setStreamHandler(internalStreamHandler)
     }
   }
+
   // Implement methods from MessagesPigeonEventChannelWrapper
   override fun onListen(p0: Any?, sink: PigeonEventSink<PlatformVideoEvent>) {}
 

@@ -85,7 +85,7 @@ public abstract class VideoPlayer implements VideoPlayerInstanceApi {
     exoPlayer.prepare();
     exoPlayerEventListener = createExoPlayerEventListener(exoPlayer, surfaceProducer);
     exoPlayer.addListener(exoPlayerEventListener);
-    setAudioAttributes(exoPlayer, options.mixWithOthers);
+    setAudioAttributes(exoPlayer, options);
   }
 
   public void setDisposeHandler(@Nullable DisposeHandler handler) {
@@ -96,10 +96,14 @@ public abstract class VideoPlayer implements VideoPlayerInstanceApi {
   protected abstract ExoPlayerEventListener createExoPlayerEventListener(
       @NonNull ExoPlayer exoPlayer, @Nullable SurfaceProducer surfaceProducer);
 
-  private static void setAudioAttributes(ExoPlayer exoPlayer, boolean isMixMode) {
-    exoPlayer.setAudioAttributes(
-        new AudioAttributes.Builder().setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(),
-        !isMixMode);
+  private static void setAudioAttributes(ExoPlayer exoPlayer, VideoPlayerOptions options) {
+    AudioAttributes.Builder builder = new AudioAttributes.Builder();
+    if (options.useCommunicationAudioAttributes) {
+      builder.setContentType(C.AUDIO_CONTENT_TYPE_SPEECH).setUsage(C.USAGE_VOICE_COMMUNICATION);
+    } else {
+      builder.setContentType(C.AUDIO_CONTENT_TYPE_MOVIE);
+    }
+    exoPlayer.setAudioAttributes(builder.build(), !options.mixWithOthers);
   }
 
   /**

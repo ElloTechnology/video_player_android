@@ -211,6 +211,22 @@ class AndroidVideoPlayer extends VideoPlayerPlatform {
     return _api.setMixWithOthers(mixWithOthers);
   }
 
+  /// Sets whether players describe their output as voice communication rather
+  /// than media.
+  ///
+  /// Communication attributes route playback to the telephony stream, so an app
+  /// that already holds a voice call plays video at the call volume instead of
+  /// on a media stream the user cannot reach while the call is up.
+  ///
+  /// Applies to players created after this call; existing players keep the
+  /// attributes they were built with.
+  ///
+  /// Android-only, so it is not part of [VideoPlayerPlatform]. Reach it by
+  /// testing `VideoPlayerPlatform.instance is AndroidVideoPlayer`.
+  Future<void> setUseCommunicationAudioAttributes(bool useCommunicationAudioAttributes) {
+    return _api.setUseCommunicationAudioAttributes(useCommunicationAudioAttributes);
+  }
+
   @override
   Future<List<VideoAudioTrack>> getAudioTracks(int playerId) async {
     final NativeAudioTrackData nativeData = await _playerWith(id: playerId).getAudioTracks();

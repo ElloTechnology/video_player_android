@@ -201,6 +201,18 @@ abstract class AndroidVideoPlayerApi {
   TexturePlayerIds createForTextureView(CreationOptions options);
   void dispose(int playerId);
   void setMixWithOthers(bool mixWithOthers);
+
+  /// Sets whether players describe their output as voice communication rather
+  /// than media.
+  ///
+  /// Communication attributes route playback to the telephony stream, so an
+  /// app that already holds a voice call plays video at the call volume
+  /// instead of on a media stream the user cannot reach while the call is up.
+  ///
+  /// Applies to players created after this call; existing players keep the
+  /// attributes they were built with.
+  void setUseCommunicationAudioAttributes(bool useCommunicationAudioAttributes);
+
   String getLookupKeyForAsset(String asset, String? packageName);
 }
 

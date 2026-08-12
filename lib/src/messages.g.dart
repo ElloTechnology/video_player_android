@@ -1028,6 +1028,31 @@ class AndroidVideoPlayerApi {
     _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 
+  /// Sets whether players describe their output as voice communication rather
+  /// than media.
+  ///
+  /// Communication attributes route playback to the telephony stream, so an
+  /// app that already holds a voice call plays video at the call volume
+  /// instead of on a media stream the user cannot reach while the call is up.
+  ///
+  /// Applies to players created after this call; existing players keep the
+  /// attributes they were built with.
+  Future<void> setUseCommunicationAudioAttributes(bool useCommunicationAudioAttributes) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.video_player_android.AndroidVideoPlayerApi.setUseCommunicationAudioAttributes$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[
+      useCommunicationAudioAttributes,
+    ]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+
   Future<String> getLookupKeyForAsset(String asset, String? packageName) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.video_player_android.AndroidVideoPlayerApi.getLookupKeyForAsset$pigeonVar_messageChannelSuffix';

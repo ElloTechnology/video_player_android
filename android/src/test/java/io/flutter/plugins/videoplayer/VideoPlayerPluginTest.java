@@ -20,6 +20,7 @@ import java.util.HashMap;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
@@ -111,6 +112,55 @@ public class VideoPlayerPluginTest {
 
       final LongSparseArray<VideoPlayer> videoPlayers = getVideoPlayers();
       assertTrue(videoPlayers.get(ids.getPlayerId()) instanceof TextureVideoPlayer);
+    }
+  }
+
+  /**
+   * Shared options are snapshotted per player through a copy constructor, so an option that is set
+   * but not copied reads as its default on every player while still looking wired up from Dart.
+   */
+  @Test
+  public void carriesSharedAudioAttributeOptionIntoCreatedPlayers() {
+    try (MockedStatic<TextureVideoPlayer> mockedTextureVideoPlayerStatic =
+        mockStatic(TextureVideoPlayer.class)) {
+      final ArgumentCaptor<VideoPlayerOptions> optionsCaptor =
+          ArgumentCaptor.forClass(VideoPlayerOptions.class);
+      mockedTextureVideoPlayerStatic
+          .when(() -> TextureVideoPlayer.create(any(), any(), any(), any(), optionsCaptor.capture()))
+          .thenReturn(mock(TextureVideoPlayer.class));
+
+      plugin.setUseCommunicationAudioAttributes(true);
+      plugin.createForTextureView(
+          new CreationOptions(
+              "https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4",
+              null,
+              new HashMap<>(),
+              null,
+              null));
+
+      assertTrue(optionsCaptor.getValue().useCommunicationAudioAttributes);
+    }
+  }
+
+  @Test
+  public void defaultsCreatedPlayersToMediaAudioAttributes() {
+    try (MockedStatic<TextureVideoPlayer> mockedTextureVideoPlayerStatic =
+        mockStatic(TextureVideoPlayer.class)) {
+      final ArgumentCaptor<VideoPlayerOptions> optionsCaptor =
+          ArgumentCaptor.forClass(VideoPlayerOptions.class);
+      mockedTextureVideoPlayerStatic
+          .when(() -> TextureVideoPlayer.create(any(), any(), any(), any(), optionsCaptor.capture()))
+          .thenReturn(mock(TextureVideoPlayer.class));
+
+      plugin.createForTextureView(
+          new CreationOptions(
+              "https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4",
+              null,
+              new HashMap<>(),
+              null,
+              null));
+
+      assertFalse(optionsCaptor.getValue().useCommunicationAudioAttributes);
     }
   }
 }
